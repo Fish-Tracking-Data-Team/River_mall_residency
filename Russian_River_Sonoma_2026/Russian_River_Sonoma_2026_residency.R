@@ -18,8 +18,8 @@ source("R/residency_functions.R")
 # ============================================================================
 project_dir      <- "Russian_River_Sonoma_2026"
 local_tz         <- "America/Los_Angeles"
-run_name         <- "High_filter_DryCreek"       # your name for this run = its folder in Output/
-data_set         <- "High_filter"       # NULL = Data_Raw/ or name of receiver file locations
+run_name         <- "No_filter_DryCreek"       # your name for this run = its folder in Output/
+data_set         <- "No_filter"       # NULL = Data_Raw/ or name of receiver file locations
 
 # ---- Residency ----
 residency_source <- "build"             # "build" = from detections, 
