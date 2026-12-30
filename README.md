@@ -20,7 +20,7 @@ Shared helper functions come from **TelemetryHelpeR**
 R packages: `data.table`, `ggplot2`, `readxl`, `shiny`, `bslib`, `htmltools`.
 Raw receiver files are read with **FathomR** (in-house).
 
-Open `RivermallPlots.Rproj` so paths are relative to this folder.
+Open `River_mall_residency.Rproj` so paths are relative to this folder.
 
 ## Make a run
 

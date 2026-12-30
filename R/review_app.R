@@ -7,7 +7,7 @@
 # ============================================================================
 
 library(shiny)
-library(bslib)    
+library(bslib)  
 
 # ---- Look of the app: Innovasea colours + Manrope font ----
 .RA_THEME <- bs_theme(
@@ -981,8 +981,9 @@ if_else_blank <- function(x) ifelse(is.na(x) | x == "", "", paste0(": ", x))
 #' Launch the review app for one project
 #' @param project_dir  project folder, e.g. "Russian_River_Sonoma_2026"
 #' @return a Shiny app (runs when printed, e.g. typed at the console)
-review_app <- function(project_dir) {
-  
+  review_app <- function(project_dir) {
+    tags <- shiny::tags      
+    
   # Runs = folders in Output/ that have a residency.rds
   runs <- basename(dirname(list.files(file.path(project_dir, "Output"), pattern = "^residency\\.rds$",
                                       recursive = TRUE, full.names = TRUE)))
