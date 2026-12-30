@@ -393,7 +393,8 @@ library(bslib)
                     gap_h   = 24,   # single detection this long from any other detection -> False
                     near_km = 1,    # within this distance ...
                     near_h  = 6,    # ... and this time of its neighbours -> leave as real
-                    lone_pred = 2)  # a predation-ID ping on a fish with this many or fewer -> False
+                    lone_pred = 2,  # a predation-ID ping on a fish with this many or fewer -> False
+                    mobile_km = 2)  # mobile detection within this of the fish's path -> Real
 
 #' A suggested decision for each undecided possibly-false event of one fish
 #' Neighbours = the fish's own-ID fixed-receiver events not marked false.
@@ -423,6 +424,19 @@ library(bslib)
     n_pred <- sum(evd$predated)
     if (single && evd$predated[i] && n_pred <= rules$lone_pred) {
       sug[i] <- "false"; why[i] <- sprintf("lone predation-ID ping (%d on this fish)", n_pred)
+    } else if (evd$source[i] == "Mobile") {
+      # M: mobile detections are usually accepted, above all when they sit on the
+      # fish's path (between the stations before and after, or at the next one)
+      km  <- evd$river_km[i]; tol <- rules$mobile_km
+      kp  <- if (!is.na(p)) evd$river_km[p] else NA
+      kq  <- if (!is.na(q)) evd$river_km[q] else NA
+      between <- !is.na(kp) && !is.na(kq) && km >= min(kp, kq) - tol && km <= max(kp, kq) + tol
+      at_next <- !is.na(kq) && abs(km - kq) <= tol
+      if (at_next) {
+        sug[i] <- "real"; why[i] <- sprintf("mobile detection at the next station (%s)", evd$station[q])
+      } else if (between) {
+        sug[i] <- "real"; why[i] <- "mobile detection on the fish's path between its stations"
+      }                                                    # otherwise: no suggestion, your call
     } else if (single && !is.na(jump) && jump >= rules$jump_km) {      sug[i] <- "false"; why[i] <- sprintf("single detection, %.0f km from the previous station", jump)
     } else if (single && !is.na(gap) && gap >= rules$gap_h && !same) {
       sug[i] <- "false"; why[i] <- sprintf("single detection, %s from any other detection", gap_txt)
@@ -981,9 +995,9 @@ if_else_blank <- function(x) ifelse(is.na(x) | x == "", "", paste0(": ", x))
 #' Launch the review app for one project
 #' @param project_dir  project folder, e.g. "Russian_River_Sonoma_2026"
 #' @return a Shiny app (runs when printed, e.g. typed at the console)
-  review_app <- function(project_dir) {
-    tags <- shiny::tags      
-    
+review_app <- function(project_dir) {
+  tags <- shiny::tags      
+  
   # Runs = folders in Output/ that have a residency.rds
   runs <- basename(dirname(list.files(file.path(project_dir, "Output"), pattern = "^residency\\.rds$",
                                       recursive = TRUE, full.names = TRUE)))
